@@ -1,10 +1,10 @@
 import arcade
 
-WIDTH = 800
+WIDTH  = 800
 HEIGHT = 600
 
 
-def has_path(grid, start, finish):
+def has_path(grid: list[list[int]], start: tuple[int, int], finish: tuple[int, int]) -> bool:
     '''Проверка пути лабиринта'''
     rows = len(grid)
     cols = len(grid[0])
@@ -13,7 +13,7 @@ def has_path(grid, start, finish):
             return False
         if grid[row][col] != 0:
             return False
-    stack = [start]
+    stack   = [start]
     visited = {start}
     while stack:
         row, col = stack.pop()
@@ -33,7 +33,6 @@ def has_path(grid, start, finish):
             ):
                 visited.add((nr, nc))
                 stack.append((nr, nc))
-
     return False
 
 
