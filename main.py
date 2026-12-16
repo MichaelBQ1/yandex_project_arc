@@ -1,4 +1,5 @@
 import arcade
+import random
 
 WIDTH  = 800
 HEIGHT = 600
@@ -36,6 +37,68 @@ def has_path(grid: list[list[int]], start: tuple[int, int], finish: tuple[int, i
     return False
 
 
-class Labyrinth(arcade.Window):
+class Player(arcade.Sprite):
     def __init__(self):
+        super().__init__()
+        self.scale  = 2.0
+        self.health = 100
+        self.speed  = 300
+        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.idle_texture = sheet_tex.crop(304, 112, 16, 16)
+        self.texture      = self.idle_texture
+        self.center_x     = WIDTH // 2
+        self.center_y     = HEIGHT // 2
+
+    def update(self, delta_time, keys_pressed):
+        dx, dy = 0, 0
+        if arcade.key.LEFT in keys_pressed or arcade.key.A in keys_pressed:
+            dx -= self.speed * delta_time
+        if arcade.key.RIGHT in keys_pressed or arcade.key.D in keys_pressed:
+            dx += self.speed * delta_time
+        if arcade.key.UP in keys_pressed or arcade.key.W in keys_pressed:
+            dy += self.speed * delta_time
+        if arcade.key.DOWN in keys_pressed or arcade.key.S in keys_pressed:
+            dy -= self.speed * delta_time
+        self.center_x += dx
+        self.center_y += dy
+
+
+class Labyrinth(arcade.Window):
+    def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
+        arcade.set_background_color(arcade.color.WHITE)
+        self.cell_size = cell_size
+        self.rows      = screen_height // cell_size
+        self.cols      = screen_width // cell_size
+
+    def setup(self):
+        self.grid      = [[0 for _ in range(self.cols)] for _ in range(self.rows)]
+        self.players   = arcade.SpriteList()
+        self.enemy     = arcade.SpriteList()
+        self.player    = Player()
+        self.players.append(self.player)
+        self.keys_pressed = set()
+
+    def on_draw(self):
+        self.clear()
+        self.players.draw()
+
+    def on_update(self, delta_time):
+        self.player.update(delta_time, self.keys_pressed)
+
+    def on_key_press(self, key, modifiers):
+        self.keys_pressed.add(key)
+        
+    def on_key_release(self, key, modifiers):
+        if key in self.keys_pressed:
+            self.keys_pressed.remove(key)
+
+
+def main():
+    game = Labyrinth(HEIGHT, WIDTH, 40)
+    game.setup()
+    arcade.run()
+
+
+if __name__ == "__main__":
+    main()
