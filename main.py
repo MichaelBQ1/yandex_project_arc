@@ -44,7 +44,7 @@ class Player(arcade.Sprite):
         self.health = 100
         self.speed  = 300
         sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
-        self.idle_texture = sheet_tex.crop(304, 112, 16, 16)
+        self.idle_texture = sheet_tex.crop(306, 112, 16, 16)
         self.texture      = self.idle_texture
         self.center_x     = WIDTH // 2
         self.center_y     = HEIGHT // 2
@@ -63,6 +63,19 @@ class Player(arcade.Sprite):
         self.center_y += dy
 
 
+class Enemy(arcade.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.scale  = 2.0
+        self.health = 100
+        self.speed  = 300
+        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.idle_texture = sheet_tex.crop(354, 112, 16, 16)
+        self.texture      = self.idle_texture
+        self.center_x     = WIDTH // random.randint(2, 5)
+        self.center_y     = HEIGHT // random.randint(2, 5)
+
+
 class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
@@ -74,17 +87,32 @@ class Labyrinth(arcade.Window):
     def setup(self):
         self.grid      = [[0 for _ in range(self.cols)] for _ in range(self.rows)]
         self.players   = arcade.SpriteList()
-        self.enemy     = arcade.SpriteList()
+        self.enemies   = arcade.SpriteList()
         self.player    = Player()
         self.players.append(self.player)
+        for i in range(8):
+            self.enemies.append(Enemy())
         self.keys_pressed = set()
 
     def on_draw(self):
         self.clear()
         self.players.draw()
+        self.enemies.draw()
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
+        hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
+        if len(hit_list) > 0:
+            self.player.health -= 25
+            for cur in hit_list:
+                try:
+                    self.enemies.remove(cur)
+                except Exception:
+                    continue
+        if self.player.health <= 0:
+            self.players.remove(self.player)
+            arcade.exit()
+
 
     def on_key_press(self, key, modifiers):
         self.keys_pressed.add(key)
