@@ -2,7 +2,7 @@ import arcade
 import random
 
 WIDTH  = 800
-HEIGHT = 600
+HEIGHT = 800
 
 
 def has_path(grid: list[list[int]], start: tuple[int, int], finish: tuple[int, int]) -> bool:
@@ -79,28 +79,35 @@ class Enemy(arcade.Sprite):
 class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
-        arcade.set_background_color(arcade.color.WHITE)
+        arcade.set_background_color((47, 40, 58))
         self.cell_size = cell_size
         self.rows      = screen_height // cell_size
         self.cols      = screen_width // cell_size
 
     def setup(self):
-        self.grid      = [[0 for _ in range(self.cols)] for _ in range(self.rows)]
+        tile_map       = arcade.load_tilemap("map.tmx", scaling=2.5)
         self.players   = arcade.SpriteList()
         self.enemies   = arcade.SpriteList()
+        self.walls     = tile_map.sprite_lists["walls"]
+        self.collision = tile_map.sprite_lists["collision"]
         self.player    = Player()
         self.players.append(self.player)
         for i in range(8):
             self.enemies.append(Enemy())
         self.keys_pressed = set()
+        self.physics_engine = arcade.PhysicsEngineSimple(
+            self.player, self.collision
+        )
 
     def on_draw(self):
         self.clear()
-        self.players.draw()
-        self.enemies.draw()
+        self.players.draw(pixelated=True)
+        self.enemies.draw(pixelated=True)
+        self.walls.draw(pixelated=True)
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
+        self.physics_engine.update()
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         if len(hit_list) > 0:
             self.player.health -= 25
