@@ -188,26 +188,23 @@ class Labyrinth(arcade.Window):
 
 
     def on_key_press(self, key, modifiers):
+        if self.key == arcade.key.SPACE:
+            p_x     = self.player.center_x
+            p_y     = self.player.center_y
+            attack  = Attack(p_x, p_y)
+            time    = datetime.datetime.now()
+            self.attacks.append(attack)
+            while len(self.attacks) > 1:
+                attack.remove_from_sprite_lists()
+            arcade.schedule_once(lambda dt: attack.remove_from_sprite_lists(), 1.0)
+            self.freeze_until = datetime.datetime.now() + datetime.timedelta(seconds=1)
+            self.p_x = self.player.center_x
+            self.p_y = self.player.center_y
         self.keys_pressed.add(key)
         
     def on_key_release(self, key, modifiers):
         if key in self.keys_pressed:
             self.keys_pressed.remove(key)
-
-    def on_mouse_press(self, x, y, button, modifiers):
-        if self.controls_locked:
-            return
-        p_x    = self.player.center_x
-        p_y    = self.player.center_y
-        attack = Attack(p_x, p_y)
-        time   = datetime.datetime.now()
-        self.attacks.append(attack)
-        while len(self.attacks) > 1:
-            attack.remove_from_sprite_lists()
-        arcade.schedule_once(lambda dt: attack.remove_from_sprite_lists(), 1.0)
-        self.freeze_until = datetime.datetime.now() + datetime.timedelta(seconds=1)
-        self.p_x = self.player.center_x
-        self.p_y = self.player.center_y
 
 
 def main():
