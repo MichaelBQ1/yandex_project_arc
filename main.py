@@ -154,8 +154,8 @@ class Labyrinth(arcade.Window):
             self.player.center_y = self.p_y
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
-        for check in self.enemies:
-            die_list = arcade.check_for_collision_with_list(check, self.attacks)
+        for check in self.attacks:
+            die_list = arcade.check_for_collision_with_list(check, self.enemies)
             if len(die_list) > 0:
                 for i in die_list:
                     try:
