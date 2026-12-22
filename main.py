@@ -41,10 +41,10 @@ def has_path(grid: list[list[int]], start: tuple[int, int], finish: tuple[int, i
 class Player(arcade.Sprite):
     def __init__(self):
         super().__init__()
-        self.scale  = 2.0
-        self.health = 100
-        self.speed  = 300
-        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.scale        = 2.0
+        self.health       = 100
+        self.speed        = 300
+        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
         self.idle_texture = sheet_tex.crop(306, 112, 16, 16)
         self.texture      = self.idle_texture
         self.center_x     = WIDTH // 2
@@ -70,10 +70,10 @@ class Player(arcade.Sprite):
 class Enemy(arcade.Sprite):
     def __init__(self):
         super().__init__()
-        self.scale  = 2.0
-        self.health = 100
-        self.speed  = 300
-        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.scale        = 2.0
+        self.health       = 100
+        self.speed        = 200
+        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
         self.idle_texture = sheet_tex.crop(354, 112, 16, 16)
         self.texture      = self.idle_texture
         self.center_x     = WIDTH // random.randint(2, 5)
@@ -116,7 +116,7 @@ class Labyrinth(arcade.Window):
         self.heals.append(Heal(590, 550))
         for i in range(8):
             self.enemies.append(Enemy())
-        self.keys_pressed = set()
+        self.keys_pressed   = set()
         self.physics_engine = arcade.PhysicsEngineSimple(
             self.player, self.collision
         )
@@ -145,9 +145,9 @@ class Labyrinth(arcade.Window):
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
         if len(hit_list) > 0:
             self.player.health -= 25
-            self.hp_text.text = f"Очки здоровья: {self.player.health}"
-            sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
-            new = sheet_tex.crop(322, 112, 16, 16)
+            self.hp_text.text   = f"Очки здоровья: {self.player.health}"
+            sheet_tex           = arcade.load_texture("images/dungeon_sheet.png")
+            new                 = sheet_tex.crop(322, 112, 16, 16)
             self.player.set_sprite(new)
             for cur in hit_list:
                 try:
@@ -156,7 +156,7 @@ class Labyrinth(arcade.Window):
                     continue
         if len(heal_lst) > 0:
             self.player.health += 75
-            self.hp_text.text = f"Очки здоровья: {self.player.health}"
+            self.hp_text.text   = f"Очки здоровья: {self.player.health}"
             for cur in heal_lst:
                 try:
                     self.heals.remove(cur)
