@@ -1,5 +1,6 @@
 import arcade
 import random
+from pyglet.graphics import Batch
 
 WIDTH  = 800
 HEIGHT = 800
@@ -62,6 +63,9 @@ class Player(arcade.Sprite):
         self.center_x += dx
         self.center_y += dy
 
+    def set_sprite(self, texture):
+        self.texture = texture
+
 
 class Enemy(arcade.Sprite):
     def __init__(self):
@@ -76,6 +80,22 @@ class Enemy(arcade.Sprite):
         self.center_y     = HEIGHT // random.randint(2, 5)
 
 
+class Attack(arcade.Sprite):
+    def __init__(self):
+        super().__init__()
+
+
+class Heal(arcade.Sprite):
+    def __init__(self, x, y):
+        super().__init__(x, y)
+        self.scale  = 2.0
+        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.idle_texture = sheet_tex.crop(276, 98, 16, 16)
+        self.texture      = self.idle_texture
+        self.center_x     = x
+        self.center_y     = y
+
+
 class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
@@ -88,15 +108,26 @@ class Labyrinth(arcade.Window):
         tile_map       = arcade.load_tilemap("map.tmx", scaling=2.5)
         self.players   = arcade.SpriteList()
         self.enemies   = arcade.SpriteList()
+        self.heals     = arcade.SpriteList()
         self.walls     = tile_map.sprite_lists["walls"]
         self.collision = tile_map.sprite_lists["collision"]
         self.player    = Player()
         self.players.append(self.player)
+        self.heals.append(Heal(590, 550))
         for i in range(8):
             self.enemies.append(Enemy())
         self.keys_pressed = set()
         self.physics_engine = arcade.PhysicsEngineSimple(
             self.player, self.collision
+        )
+        arcade.load_font("assets/Monocraft.ttf")
+        self.hp_text = arcade.Text(
+            "Очки здоровья: 100",
+            10,
+            HEIGHT - 20,
+            arcade.color.WHITE,
+            10,
+            font_name="Monocraft"
         )
 
     def on_draw(self):
@@ -104,16 +135,31 @@ class Labyrinth(arcade.Window):
         self.walls.draw(pixelated=True)
         self.players.draw(pixelated=True)
         self.enemies.draw(pixelated=True)
+        self.heals.draw(pixelated=True)
+        self.hp_text.draw()
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
         self.physics_engine.update()
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
+        heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
         if len(hit_list) > 0:
             self.player.health -= 25
+            self.hp_text.text = f"Очки здоровья: {self.player.health}"
+            sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+            new = sheet_tex.crop(322, 112, 16, 16)
+            self.player.set_sprite(new)
             for cur in hit_list:
                 try:
                     self.enemies.remove(cur)
+                except Exception:
+                    continue
+        if len(heal_lst) > 0:
+            self.player.health += 75
+            self.hp_text.text = f"Очки здоровья: {self.player.health}"
+            for cur in heal_lst:
+                try:
+                    self.heals.remove(cur)
                 except Exception:
                     continue
         if self.player.health <= 0:
@@ -127,6 +173,9 @@ class Labyrinth(arcade.Window):
     def on_key_release(self, key, modifiers):
         if key in self.keys_pressed:
             self.keys_pressed.remove(key)
+
+    def on_mouse_press(self, x, y, button, modifiers):
+        pass
 
 
 def main():
