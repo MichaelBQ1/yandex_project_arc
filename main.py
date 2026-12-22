@@ -1,5 +1,6 @@
 import arcade
 import random
+import datetime
 from pyglet.graphics import Batch
 
 WIDTH  = 800
@@ -81,15 +82,18 @@ class Enemy(arcade.Sprite):
 
 
 class Attack(arcade.Sprite):
-    def __init__(self):
+    def __init__(self, x, y):
         super().__init__()
+        self.center_x = x
+        self.center_y = y
+        self.texture  = arcade.make_circle_texture(96, arcade.color.SKY_BLUE)
 
 
 class Heal(arcade.Sprite):
     def __init__(self, x, y):
         super().__init__(x, y)
-        self.scale  = 2.0
-        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
+        self.scale        = 2.0
+        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
         self.idle_texture = sheet_tex.crop(276, 98, 16, 16)
         self.texture      = self.idle_texture
         self.center_x     = x
@@ -105,13 +109,16 @@ class Labyrinth(arcade.Window):
         self.cols      = screen_width // cell_size
 
     def setup(self):
-        tile_map       = arcade.load_tilemap("map.tmx", scaling=2.5)
-        self.players   = arcade.SpriteList()
-        self.enemies   = arcade.SpriteList()
-        self.heals     = arcade.SpriteList()
-        self.walls     = tile_map.sprite_lists["walls"]
-        self.collision = tile_map.sprite_lists["collision"]
-        self.player    = Player()
+        self.controls_locked = False
+        tile_map          = arcade.load_tilemap("map.tmx", scaling=2.5)
+        self.players      = arcade.SpriteList()
+        self.enemies      = arcade.SpriteList()
+        self.heals        = arcade.SpriteList()
+        self.attacks      = arcade.SpriteList()
+        self.walls        = tile_map.sprite_lists["walls"]
+        self.collision    = tile_map.sprite_lists["collision"]
+        self.player       = Player()
+        self.freeze_until = datetime.datetime.now() - datetime.timedelta(seconds=1)
         self.players.append(self.player)
         self.heals.append(Heal(590, 550))
         for i in range(8):
@@ -133,16 +140,28 @@ class Labyrinth(arcade.Window):
     def on_draw(self):
         self.clear()
         self.walls.draw(pixelated=True)
-        self.players.draw(pixelated=True)
         self.enemies.draw(pixelated=True)
         self.heals.draw(pixelated=True)
+        self.attacks.draw()
+        self.players.draw(pixelated=True)
         self.hp_text.draw()
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
         self.physics_engine.update()
+        if datetime.datetime.now() < self.freeze_until:
+            self.player.center_x = self.p_x
+            self.player.center_y = self.p_y
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
+        for check in self.enemies:
+            die_list = arcade.check_for_collision_with_list(check, self.attacks)
+            if len(die_list) > 0:
+                for i in die_list:
+                    try:
+                        self.enemies.remove(i)
+                    except ValueError:
+                        continue
         if len(hit_list) > 0:
             self.player.health -= 25
             self.hp_text.text   = f"Очки здоровья: {self.player.health}"
@@ -175,7 +194,19 @@ class Labyrinth(arcade.Window):
             self.keys_pressed.remove(key)
 
     def on_mouse_press(self, x, y, button, modifiers):
-        pass
+        if self.controls_locked:
+            return
+        p_x    = self.player.center_x
+        p_y    = self.player.center_y
+        attack = Attack(p_x, p_y)
+        time   = datetime.datetime.now()
+        self.attacks.append(attack)
+        while len(self.attacks) > 1:
+            attack.remove_from_sprite_lists()
+        arcade.schedule_once(lambda dt: attack.remove_from_sprite_lists(), 1.0)
+        self.freeze_until = datetime.datetime.now() + datetime.timedelta(seconds=1)
+        self.p_x = self.player.center_x
+        self.p_y = self.player.center_y
 
 
 def main():
