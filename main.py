@@ -188,7 +188,7 @@ class Labyrinth(arcade.Window):
 
 
     def on_key_press(self, key, modifiers):
-        if self.key == arcade.key.SPACE:
+        if key == arcade.key.SPACE:
             p_x     = self.player.center_x
             p_y     = self.player.center_y
             attack  = Attack(p_x, p_y)
