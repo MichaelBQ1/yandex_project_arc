@@ -168,6 +168,7 @@ class Labyrinth(arcade.Window):
             sheet_tex           = arcade.load_texture("images/dungeon_sheet.png")
             new                 = sheet_tex.crop(322, 112, 16, 16)
             self.player.set_sprite(new)
+            arcade.schedule_once(lambda dt: self.player.set_sprite(self.player.idle_texture), 0.5)
             for cur in hit_list:
                 try:
                     self.enemies.remove(cur)
