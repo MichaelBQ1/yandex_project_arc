@@ -3,12 +3,12 @@
  <tileset firstgid="1" source="dungeon_sheet.tsx"/>
  <layer id="1" name="walls" width="20" height="20">
   <data encoding="base64" compression="zlib">
-   eJxjY2BgYKcS5gBiOSCWpxJWAGIzBuoBCxLN4wTiBiyYi0zzFJHYG5HYSmSa54ND3JdM81JwiKeSaZ4lEGcC8VkgPgfE56F8KzLNCwTiNCB+CsTPgPg5lB9EpnmEALp5uNIDCHMxEAbo5iniUsiASBOkmIcrPYCALx45XOaNNPfB0msWFCOnWysM3YTNg6VXGEZOt0EYugmbRykAmecHxP5UwgFADABWWirb
+   eJxjY2BgYKcS5gBiOSCWpxJWAGIzBuoBCxLN4wTiBiyYiwTzdiGxFYF4O5o8iK9Epvt8cIj7kmleCgN296XiMG83AfMsgTgTiM8C8TkgPg/lW5HpvkAgTgPip0D8DIifQ/lBZJpHCKCbhys9gDAXA26wA4d5inj0KOGRw+U+XOkBBHzxyOEyb6Ddh56+aO0+WHrNgmLkdGuFoZuwebD0CsPI6TYIQzd+83YSoZ4Y8/yA2J9KOACIAfi/MKc=
   </data>
  </layer>
  <layer id="3" name="collision" width="20" height="20">
   <data encoding="base64" compression="zlib">
-   eJwzZ2BgMB/kmFqAVPMIuYkc8/CxKTEPm/hgMA9beA0W84i1D5v95KRTbObhUztqHv3NoySf09o8SgEtymYAN6ogqQ==
+   eJwzZ2BgMB/kmFqAVPMIuYlc83CJkWMePvHB4D5s+geLecTah81+ctIpNvPwqR01j/7mUZLPaW0epYAWZTMAB/8hTg==
   </data>
  </layer>
 </map>
