@@ -101,9 +101,9 @@ class Labyrinth(arcade.Window):
 
     def on_draw(self):
         self.clear()
+        self.walls.draw(pixelated=True)
         self.players.draw(pixelated=True)
         self.enemies.draw(pixelated=True)
-        self.walls.draw(pixelated=True)
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)

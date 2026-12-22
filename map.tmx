@@ -3,12 +3,12 @@
  <tileset firstgid="1" source="dungeon_sheet.tsx"/>
  <layer id="1" name="walls" width="20" height="20">
   <data encoding="base64" compression="zlib">
-   eJxjY2BgYKcS5gBiOSCWpxJWAGIzBuoBi1HzRs0bNY9i84KBOISK5mUDcQ4VzWsG4hYqmkcsGArm+QGxP5VwABADAFtUEvg=
+   eJxjY2BgYKcS5gBiOSCWpxJWAGIzBuoBi1HzRs2jwDxOIG7AgbnIME8Rj1olMszzwaPWlwzzRpr7LIE4E4izoPgsEJ8D4vNAbEWGeYFAnIaEnwLxMyB+DsRBZJhHKQCZ5wfE/lTCAUAMAPvfHiI=
   </data>
  </layer>
  <layer id="3" name="collision" width="20" height="20">
   <data encoding="base64" compression="zlib">
-   eJwzZ2BgMB/kmFpg1LxR80bNo9y8kaaOWDBUzKMmBgDOvRV9
+   eJwzZ2BgMB/kmFpg1LxR8ygxj9J0is08fGpHzaO/edjilJL4paZ5lAJalM0AQcIbEw==
   </data>
  </layer>
 </map>
