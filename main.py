@@ -3,8 +3,8 @@ import random
 import datetime
 from pyglet.graphics import Batch
 
-WIDTH  = 800
-HEIGHT = 800
+WIDTH       = 800
+HEIGHT      = 800
 CAMERA_LERP = 0.12
 
 
@@ -97,10 +97,10 @@ class Labyrinth(arcade.Window):
         self.players.append(self.player)
         self.heals.append(Heal(590, 550))
         while len(self.enemies) < 8:
-            enemy = Enemy()
-            hit_walls = arcade.check_for_collision_with_list(enemy, self.walls)
+            enemy       = Enemy()
+            hit_walls   = arcade.check_for_collision_with_list(enemy, self.walls)
             hit_enemies = arcade.check_for_collision_with_list(enemy, self.enemies)
-            hit_player = arcade.check_for_collision(enemy, self.player)
+            hit_player  = arcade.check_for_collision(enemy, self.player)
             if not hit_walls and not hit_enemies and not hit_player:
                 self.enemies.append(enemy)
         self.keys_pressed   = set()
