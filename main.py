@@ -5,6 +5,7 @@ from pyglet.graphics import Batch
 
 WIDTH  = 800
 HEIGHT = 800
+CAMERA_LERP = 0.12
 
 
 class Player(arcade.Sprite):
@@ -45,8 +46,8 @@ class Enemy(arcade.Sprite):
         sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
         self.idle_texture = sheet_tex.crop(354, 112, 16, 16)
         self.texture      = self.idle_texture
-        self.center_x     = WIDTH // random.randint(2, 5)
-        self.center_y     = HEIGHT // random.randint(2, 5)
+        self.center_x     = random.randint(20, WIDTH - 20)
+        self.center_y     = random.randint(20, HEIGHT - 20)
 
 
 class Attack(arcade.Sprite):
@@ -72,9 +73,12 @@ class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
         arcade.set_background_color((47, 40, 58))
-        self.cell_size = cell_size
-        self.rows      = screen_height // cell_size
-        self.cols      = screen_width // cell_size
+        self.cell_size    = cell_size
+        self.rows         = screen_height // cell_size
+        self.cols         = screen_width // cell_size
+        self.world_camera = arcade.camera.Camera2D()
+        self.gui_camera   = arcade.camera.Camera2D()
+        self.batch        = Batch()
 
     def setup(self):
         self.controls_locked = False
@@ -89,10 +93,16 @@ class Labyrinth(arcade.Window):
         self.player       = Player()
         self.freeze_until = datetime.datetime.now() - datetime.timedelta(seconds=1)
         self.kills        = 0
+        self.enemyCnt     = len(self.enemies)
         self.players.append(self.player)
         self.heals.append(Heal(590, 550))
-        for i in range(8):
-            self.enemies.append(Enemy())
+        while len(self.enemies) < 8:
+            enemy = Enemy()
+            hit_walls = arcade.check_for_collision_with_list(enemy, self.walls)
+            hit_enemies = arcade.check_for_collision_with_list(enemy, self.enemies)
+            hit_player = arcade.check_for_collision(enemy, self.player)
+            if not hit_walls and not hit_enemies and not hit_player:
+                self.enemies.append(enemy)
         self.keys_pressed   = set()
         self.physics_engine = arcade.PhysicsEngineSimple(
             self.player, self.collision
@@ -104,18 +114,22 @@ class Labyrinth(arcade.Window):
             HEIGHT - 20,
             arcade.color.WHITE,
             10,
+            batch=self.batch,
             font_name="Monocraft"
         )
 
     def on_draw(self):
         self.clear()
+        self.world_camera.use()
         self.walls.draw(pixelated=True)
-        self.enemies.draw(pixelated=True)
         self.heals.draw(pixelated=True)
         self.exits.draw(pixelated=True)
         self.attacks.draw()
         self.players.draw(pixelated=True)
-        self.hp_text.draw()
+        self.enemies.draw(pixelated=True)
+        self.gui_camera.use()
+        # self.hp_text.draw()
+        self.batch.draw()
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
@@ -126,7 +140,7 @@ class Labyrinth(arcade.Window):
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
         exit_lst = arcade.check_for_collision_with_list(self.player, self.exits)
-        if len(exit_lst) > 0 and self.kills >= 8:
+        if len(exit_lst) > 0 and self.kills >= self.enemyCnt:
             arcade.exit()
         for check in self.attacks:
             die_list = arcade.check_for_collision_with_list(check, self.enemies)
@@ -160,8 +174,15 @@ class Labyrinth(arcade.Window):
         if self.player.health <= 0:
             self.players.remove(self.player)
             arcade.exit()
-        if len(self.enemies) == 0:
-            self.flagExit = True
+        position = (
+            self.player.center_x,
+            self.player.center_y
+        )
+        self.world_camera.position = arcade.math.lerp_2d(
+            self.world_camera.position,
+            position,
+            CAMERA_LERP,
+        )
 
 
     def on_key_press(self, key, modifiers):
