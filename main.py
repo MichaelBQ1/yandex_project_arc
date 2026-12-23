@@ -7,38 +7,6 @@ WIDTH  = 800
 HEIGHT = 800
 
 
-def has_path(grid: list[list[int]], start: tuple[int, int], finish: tuple[int, int]) -> bool:
-    '''Проверка пути лабиринта'''
-    rows = len(grid)
-    cols = len(grid[0])
-    for row, col in (start, finish):
-        if not (0 <= row < rows and 0 <= col < cols):
-            return False
-        if grid[row][col] != 0:
-            return False
-    stack   = [start]
-    visited = {start}
-    while stack:
-        row, col = stack.pop()
-        if (row, col) == finish:
-            return True
-        for nr, nc in (
-            (row - 1, col),
-            (row + 1, col),
-            (row, col - 1),
-            (row, col + 1)
-        ):
-            if (
-                0 <= nr < rows
-                and 0 <= nc < cols
-                and grid[nr][nc] == 0
-                and (nr, nc) not in visited
-            ):
-                visited.add((nr, nc))
-                stack.append((nr, nc))
-    return False
-
-
 class Player(arcade.Sprite):
     def __init__(self):
         super().__init__()
@@ -117,8 +85,10 @@ class Labyrinth(arcade.Window):
         self.attacks      = arcade.SpriteList()
         self.walls        = tile_map.sprite_lists["walls"]
         self.collision    = tile_map.sprite_lists["collision"]
+        self.exits        = tile_map.sprite_lists["out"]
         self.player       = Player()
         self.freeze_until = datetime.datetime.now() - datetime.timedelta(seconds=1)
+        self.kills        = 0
         self.players.append(self.player)
         self.heals.append(Heal(590, 550))
         for i in range(8):
@@ -142,6 +112,7 @@ class Labyrinth(arcade.Window):
         self.walls.draw(pixelated=True)
         self.enemies.draw(pixelated=True)
         self.heals.draw(pixelated=True)
+        self.exits.draw(pixelated=True)
         self.attacks.draw()
         self.players.draw(pixelated=True)
         self.hp_text.draw()
@@ -154,12 +125,16 @@ class Labyrinth(arcade.Window):
             self.player.center_y = self.p_y
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
+        exit_lst = arcade.check_for_collision_with_list(self.player, self.exits)
+        if len(exit_lst) > 0 and self.kills >= 8:
+            arcade.exit()
         for check in self.attacks:
             die_list = arcade.check_for_collision_with_list(check, self.enemies)
             if len(die_list) > 0:
                 for i in die_list:
                     try:
                         self.enemies.remove(i)
+                        self.kills += 1
                     except ValueError:
                         continue
         if len(hit_list) > 0:
@@ -185,6 +160,8 @@ class Labyrinth(arcade.Window):
         if self.player.health <= 0:
             self.players.remove(self.player)
             arcade.exit()
+        if len(self.enemies) == 0:
+            self.flagExit = True
 
 
     def on_key_press(self, key, modifiers):
