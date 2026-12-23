@@ -194,8 +194,8 @@ class Labyrinth(arcade.Window):
             self.attacks.append(attack)
             while len(self.attacks) > 1:
                 attack.remove_from_sprite_lists()
-            arcade.schedule_once(lambda dt: attack.remove_from_sprite_lists(), 1.0)
-            self.freeze_until = datetime.datetime.now() + datetime.timedelta(seconds=1)
+            arcade.schedule_once(lambda dt: attack.remove_from_sprite_lists(), 0.5)
+            self.freeze_until = datetime.datetime.now() + datetime.timedelta(seconds=0.5)
             self.p_x = self.player.center_x
             self.p_y = self.player.center_y
         self.keys_pressed.add(key)
