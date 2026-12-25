@@ -2,74 +2,34 @@ import arcade
 import random
 import datetime
 from pyglet.graphics import Batch
+from charecters import *
 
 WIDTH       = 800
 HEIGHT      = 800
 CAMERA_LERP = 0.12
 
 
-class Player(arcade.Sprite):
+class MenuView(arcade.View):
     def __init__(self):
         super().__init__()
-        self.scale        = 2.0
-        self.health       = 100
-        self.speed        = 300
-        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
-        self.idle_texture = sheet_tex.crop(306, 112, 16, 16)
-        self.texture      = self.idle_texture
-        self.center_x     = WIDTH // 2
-        self.center_y     = HEIGHT // 2
+        self.background_color = arcade.color.BLUE_GRAY
+        self.batch = Batch()
+        self.main_text = arcade.Text("Главное Меню", self.window.width / 2, self.window.height / 2 + 50,
+                                     arcade.color.WHITE, font_size=40, anchor_x="center", batch=self.batch)
+        self.space_text = arcade.Text("Нажми SPACE, чтобы начать!", self.window.width / 2, self.window.height / 2 - 50,
+                                      arcade.color.WHITE, font_size=20, anchor_x="center", batch=self.batch)
 
-    def update(self, delta_time, keys_pressed):
-        dx, dy = 0, 0
-        if arcade.key.LEFT in keys_pressed or arcade.key.A in keys_pressed:
-            dx -= self.speed * delta_time
-        if arcade.key.RIGHT in keys_pressed or arcade.key.D in keys_pressed:
-            dx += self.speed * delta_time
-        if arcade.key.UP in keys_pressed or arcade.key.W in keys_pressed:
-            dy += self.speed * delta_time
-        if arcade.key.DOWN in keys_pressed or arcade.key.S in keys_pressed:
-            dy -= self.speed * delta_time
-        self.center_x += dx
-        self.center_y += dy
+    def on_draw(self):
+        self.clear()
+        self.batch.draw()
 
-    def set_sprite(self, texture):
-        self.texture = texture
+    def on_key_press(self, key, modifiers):
+        if key == arcade.key.SPACE:
+            game_view = Labyrinth()  # Создаём игровой вид
+            self.window.show_view(game_view)  # Переключаем
 
 
-class Enemy(arcade.Sprite):
-    def __init__(self):
-        super().__init__()
-        self.scale        = 2.0
-        self.health       = 100
-        self.speed        = 200
-        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
-        self.idle_texture = sheet_tex.crop(354, 112, 16, 16)
-        self.texture      = self.idle_texture
-        self.center_x     = random.randint(20, WIDTH - 20)
-        self.center_y     = random.randint(20, HEIGHT - 20)
-
-
-class Attack(arcade.Sprite):
-    def __init__(self, x, y):
-        super().__init__()
-        self.center_x = x
-        self.center_y = y
-        self.texture  = arcade.make_circle_texture(96, arcade.color.SKY_BLUE)
-
-
-class Heal(arcade.Sprite):
-    def __init__(self, x, y):
-        super().__init__(x, y)
-        self.scale        = 2.0
-        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
-        self.idle_texture = sheet_tex.crop(276, 98, 16, 16)
-        self.texture      = self.idle_texture
-        self.center_x     = x
-        self.center_y     = y
-
-
-class Labyrinth(arcade.Window):
+class Labyrinth(arcade.View):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
         arcade.set_background_color((47, 40, 58))
