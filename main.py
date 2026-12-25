@@ -9,27 +9,7 @@ HEIGHT      = 800
 CAMERA_LERP = 0.12
 
 
-class MenuView(arcade.View):
-    def __init__(self):
-        super().__init__()
-        self.background_color = arcade.color.BLUE_GRAY
-        self.batch = Batch()
-        self.main_text = arcade.Text("Главное Меню", self.window.width / 2, self.window.height / 2 + 50,
-                                     arcade.color.WHITE, font_size=40, anchor_x="center", batch=self.batch)
-        self.space_text = arcade.Text("Нажми SPACE, чтобы начать!", self.window.width / 2, self.window.height / 2 - 50,
-                                      arcade.color.WHITE, font_size=20, anchor_x="center", batch=self.batch)
-
-    def on_draw(self):
-        self.clear()
-        self.batch.draw()
-
-    def on_key_press(self, key, modifiers):
-        if key == arcade.key.SPACE:
-            game_view = Labyrinth()  # Создаём игровой вид
-            self.window.show_view(game_view)  # Переключаем
-
-
-class Labyrinth(arcade.View):
+class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
         arcade.set_background_color((47, 40, 58))
