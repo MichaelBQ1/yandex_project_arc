@@ -1,28 +1,31 @@
 import arcade
 import random
 import datetime
-from pyglet.graphics import Batch
 from charecters import *
 
 WIDTH       = 800
 HEIGHT      = 800
 CAMERA_LERP = 0.12
+MAPS = [
+    "map.tmx",
+    "lv2.tmx"
+]
 
 
 class Labyrinth(arcade.Window):
     def __init__(self, screen_height, screen_width, cell_size):
         super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
         arcade.set_background_color((47, 40, 58))
-        self.cell_size    = cell_size
-        self.rows         = screen_height // cell_size
-        self.cols         = screen_width // cell_size
-        self.world_camera = arcade.camera.Camera2D()
-        self.gui_camera   = arcade.camera.Camera2D()
-        self.batch        = Batch()
+        self.current_level = 0
+        self.cell_size     = cell_size
+        self.rows          = screen_height // cell_size
+        self.cols          = screen_width // cell_size
+        self.world_camera  = arcade.camera.Camera2D()
+        self.gui_camera    = arcade.camera.Camera2D()
 
     def setup(self):
         self.controls_locked = False
-        tile_map          = arcade.load_tilemap("map.tmx", scaling=2.5)
+        tile_map          = arcade.load_tilemap(MAPS[self.current_level], scaling=2.5)
         self.players      = arcade.SpriteList()
         self.enemies      = arcade.SpriteList()
         self.heals        = arcade.SpriteList()
@@ -34,10 +37,12 @@ class Labyrinth(arcade.Window):
         self.freeze_until = datetime.datetime.now() - datetime.timedelta(seconds=1)
         self.kills        = 0
         self.enemyCnt     = len(self.enemies)
+        map_width = int(tile_map.width * tile_map.tile_width * 2.5)
+        map_height = int(tile_map.height * tile_map.tile_height * 2.5)
         self.players.append(self.player)
         self.heals.append(Heal(590, 550))
         while len(self.enemies) < 8:
-            enemy       = Enemy()
+            enemy       = Enemy(map_width, map_height)
             hit_walls   = arcade.check_for_collision_with_list(enemy, self.walls)
             hit_enemies = arcade.check_for_collision_with_list(enemy, self.enemies)
             hit_player  = arcade.check_for_collision(enemy, self.player)
@@ -54,7 +59,6 @@ class Labyrinth(arcade.Window):
             HEIGHT - 20,
             arcade.color.WHITE,
             10,
-            batch=self.batch,
             font_name="Monocraft"
         )
 
@@ -68,8 +72,7 @@ class Labyrinth(arcade.Window):
         self.players.draw(pixelated=True)
         self.enemies.draw(pixelated=True)
         self.gui_camera.use()
-        # self.hp_text.draw()
-        self.batch.draw()
+        self.hp_text.draw()
 
     def on_update(self, delta_time):
         self.player.update(delta_time, self.keys_pressed)
@@ -80,8 +83,6 @@ class Labyrinth(arcade.Window):
         hit_list = arcade.check_for_collision_with_list(self.player, self.enemies)
         heal_lst = arcade.check_for_collision_with_list(self.player, self.heals)
         exit_lst = arcade.check_for_collision_with_list(self.player, self.exits)
-        if len(exit_lst) > 0 and self.kills >= 8:
-            arcade.exit()
         for check in self.attacks:
             die_list = arcade.check_for_collision_with_list(check, self.enemies)
             if len(die_list) > 0:
@@ -93,6 +94,7 @@ class Labyrinth(arcade.Window):
                         continue
         if len(hit_list) > 0:
             self.player.health -= 25
+            self.kills         += 1
             self.hp_text.text   = f"Очки здоровья: {self.player.health}"
             sheet_tex           = arcade.load_texture("images/dungeon_sheet.png")
             new                 = sheet_tex.crop(322, 112, 16, 16)
@@ -123,7 +125,14 @@ class Labyrinth(arcade.Window):
             position,
             CAMERA_LERP,
         )
+        if len(exit_lst) > 0 and self.kills >= 8:
+            self.current_level += 1
+            if self.current_level < len(MAPS):
+                self.setup()
+            else:
+                arcade.exit()
 
+    #
 
     def on_key_press(self, key, modifiers):
         if key == arcade.key.SPACE:

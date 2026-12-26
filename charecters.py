@@ -38,16 +38,16 @@ class Player(arcade.Sprite):
 
 
 class Enemy(arcade.Sprite):
-    def __init__(self):
+    def __init__(self, map_width, map_height):
         super().__init__()
-        self.scale        = 2.0
-        self.health       = 100
-        self.speed        = 200
-        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
+        self.scale = 2.0
+        self.health = 100
+        self.speed = 200
+        sheet_tex = arcade.load_texture("images/dungeon_sheet.png")
         self.idle_texture = sheet_tex.crop(354, 112, 16, 16)
-        self.texture      = self.idle_texture
-        self.center_x     = random.randint(20, WIDTH - 20)
-        self.center_y     = random.randint(20, HEIGHT - 20)
+        self.texture = self.idle_texture
+        self.center_x = random.randint(20, map_width - 20)
+        self.center_y = random.randint(20, map_height - 20)
 
 
 class Attack(arcade.Sprite):
