@@ -12,9 +12,9 @@ MAPS = [
 ]
 
 
-class Labyrinth(arcade.Window):
-    def __init__(self, screen_height, screen_width, cell_size):
-        super().__init__(WIDTH, HEIGHT, "Labyrinth Game")
+class Labyrinth(arcade.View):
+    def __init__(self, screen_height=HEIGHT, screen_width=WIDTH, cell_size=40):
+        super().__init__()
         arcade.set_background_color((47, 40, 58))
         self.current_level = 0
         self.cell_size     = cell_size
@@ -22,6 +22,7 @@ class Labyrinth(arcade.Window):
         self.cols          = screen_width // cell_size
         self.world_camera  = arcade.camera.Camera2D()
         self.gui_camera    = arcade.camera.Camera2D()
+        self.setup()
 
     def setup(self):
         self.controls_locked = False
@@ -154,9 +155,29 @@ class Labyrinth(arcade.Window):
             self.keys_pressed.remove(key)
 
 
+class StartView(arcade.View):
+    def on_show_view(self):
+        arcade.set_background_color(arcade.color.BLACK)
+        self.start_text = arcade.Text("Лабиринт", self.window.width / 2, self.window.height / 2,
+                                      arcade.color.WHITE, font_size=50, anchor_x="center")
+        self.any_key_text = arcade.Text("Any key to start",
+                                        self.window.width / 2, self.window.height / 2 - 75,
+                                        arcade.color.GRAY, font_size=20, anchor_x="center")
+
+    def on_draw(self):
+        self.clear()
+        self.start_text.draw()
+        self.any_key_text.draw()
+
+    def on_key_press(self, key, modifiers):
+        game_view = Labyrinth(800, 800)
+        self.window.show_view(game_view)
+
+
 def main():
-    game = Labyrinth(HEIGHT, WIDTH, 40)
-    game.setup()
+    window = arcade.Window(800, 800, "Labyrinth game")
+    start_view = StartView()
+    window.show_view(start_view)
     arcade.run()
 
 
