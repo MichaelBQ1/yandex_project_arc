@@ -159,10 +159,12 @@ class StartView(arcade.View):
     def on_show_view(self):
         arcade.set_background_color(arcade.color.BLACK)
         self.start_text = arcade.Text("Лабиринт", self.window.width / 2, self.window.height / 2,
-                                      arcade.color.WHITE, font_size=50, anchor_x="center")
+                                      arcade.color.WHITE, font_size=50, anchor_x="center",
+                                      font_name="Monocraft")
         self.any_key_text = arcade.Text("Any key to start",
                                         self.window.width / 2, self.window.height / 2 - 75,
-                                        arcade.color.GRAY, font_size=20, anchor_x="center")
+                                        arcade.color.GRAY, font_size=20, anchor_x="center",
+                                        font_name="Monocraft")
 
     def on_draw(self):
         self.clear()
