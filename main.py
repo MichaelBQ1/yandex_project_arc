@@ -8,7 +8,8 @@ HEIGHT      = 800
 CAMERA_LERP = 0.12
 MAPS = [
     "map.tmx",
-    "lv2.tmx"
+    "lv2.tmx",
+    "lv3.tmx"
 ]
 
 
@@ -29,8 +30,8 @@ class Labyrinth(arcade.View):
         tile_map          = arcade.load_tilemap(MAPS[self.current_level], scaling=2.5)
         self.players      = arcade.SpriteList()
         self.enemies      = arcade.SpriteList()
-        self.heals        = arcade.SpriteList()
         self.attacks      = arcade.SpriteList()
+        self.heals        = tile_map.sprite_lists["heal"]
         self.walls        = tile_map.sprite_lists["walls"]
         self.collision    = tile_map.sprite_lists["collision"]
         self.exits        = tile_map.sprite_lists["out"]
@@ -41,10 +42,9 @@ class Labyrinth(arcade.View):
         map_width = int(tile_map.width * tile_map.tile_width * 2.5)
         map_height = int(tile_map.height * tile_map.tile_height * 2.5)
         self.players.append(self.player)
-        self.heals.append(Heal(590, 550))
         while len(self.enemies) < 8:
             enemy       = Enemy(map_width, map_height)
-            hit_walls   = arcade.check_for_collision_with_list(enemy, self.walls)
+            hit_walls   = arcade.check_for_collision_with_list(enemy, self.collision)
             hit_enemies = arcade.check_for_collision_with_list(enemy, self.enemies)
             hit_player  = arcade.check_for_collision(enemy, self.player)
             if not hit_walls and not hit_enemies and not hit_player:

@@ -56,14 +56,3 @@ class Attack(arcade.Sprite):
         self.center_x = x
         self.center_y = y
         self.texture  = arcade.make_circle_texture(96, arcade.color.SKY_BLUE)
-
-
-class Heal(arcade.Sprite):
-    def __init__(self, x, y):
-        super().__init__(x, y)
-        self.scale        = 2.0
-        sheet_tex         = arcade.load_texture("images/dungeon_sheet.png")
-        self.idle_texture = sheet_tex.crop(276, 98, 16, 16)
-        self.texture      = self.idle_texture
-        self.center_x     = x
-        self.center_y     = y
